@@ -7,6 +7,14 @@ import { MODES, ZONES } from "@/data/livraison";
 
 export type Erreurs<T extends string = string> = Partial<Record<T, string>>;
 
+/**
+ * Vrai seulement pour une clé propre de l'objet : `"toString" in ZONES` est vrai (clé héritée du prototype),
+ * ce qui laissait passer « toString » ou « constructor » envoyés à la main aux routes API.
+ */
+export function estCle<T extends object>(objet: T, cle: unknown): cle is keyof T {
+  return typeof cle === "string" && Object.prototype.hasOwnProperty.call(objet, cle);
+}
+
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function texte(valeur: unknown, max = 500): string {
@@ -48,7 +56,7 @@ export function validerContact(d: DonneesContact): Erreurs<keyof DonneesContact>
   if (!emailValide(d.email)) erreurs.email = "Indiquez une adresse e-mail valide (ex. : nom@exemple.fr).";
   if (d.telephone && !telephoneValide(d.telephone))
     erreurs.telephone = "Ce numéro ne semble pas valide (ex. : 06 12 34 56 78).";
-  if (!(d.sujet in SUJETS_CONTACT)) erreurs.sujet = "Choisissez un sujet.";
+  if (!estCle(SUJETS_CONTACT, d.sujet)) erreurs.sujet = "Choisissez un sujet.";
   if (d.message.length < 10) erreurs.message = "Votre message doit contenir au moins 10 caractères.";
   return erreurs;
 }
@@ -85,7 +93,7 @@ export function validerAdresse(a: AdresseLivraison): Erreurs<keyof AdresseLivrai
   const erreurs: Erreurs<keyof AdresseLivraison> = {};
   if (a.adresse.length < 4) erreurs.adresse = "Indiquez le numéro et la rue.";
   if (a.ville.length < 2) erreurs.ville = "Indiquez la ville.";
-  if (!(a.zone in ZONES)) {
+  if (!estCle(ZONES, a.zone)) {
     erreurs.zone = "Choisissez votre zone de livraison.";
     return erreurs;
   }
@@ -105,7 +113,7 @@ export function validerAdresse(a: AdresseLivraison): Erreurs<keyof AdresseLivrai
 }
 
 export function modeValide(mode: string): mode is ModeLivraison {
-  return mode in MODES;
+  return estCle(MODES, mode);
 }
 
 export function aucuneErreur(erreurs: Erreurs): boolean {

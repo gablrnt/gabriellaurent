@@ -24,6 +24,7 @@ Autres commandes :
 | `npm run build` | build de production (vérifie aussi le TypeScript)     |
 | `npm run start` | lance le build de production (`npm run build` avant)  |
 | `npm run lint`  | vérification du code (ESLint)                         |
+| `npm test`      | tests de la validation et des calculs (Node 22.18+, sans dépendance) |
 
 ## 2. Variables d'environnement
 

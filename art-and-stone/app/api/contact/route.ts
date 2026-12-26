@@ -4,6 +4,7 @@ import { envoyerEmail } from "@/lib/email";
 import {
   SUJETS_CONTACT,
   aucuneErreur,
+  estCle,
   texte,
   validerContact,
   type DonneesContact,
@@ -19,7 +20,7 @@ export async function POST(requete: Request) {
     nom: texte(corps.nom, 100),
     email: texte(corps.email, 254),
     telephone: texte(corps.telephone, 30),
-    sujet: (typeof corps.sujet === "string" && corps.sujet in SUJETS_CONTACT ? corps.sujet : "") as SujetContact | "",
+    sujet: (estCle(SUJETS_CONTACT, corps.sujet) ? corps.sujet : "") as SujetContact | "",
     message: texte(corps.message, 5000),
   };
   if (!aucuneErreur(validerContact(donnees))) {

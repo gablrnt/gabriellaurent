@@ -12,6 +12,7 @@ import { formatNombre, formatPrix } from "@/lib/format";
 import {
   aucuneErreur,
   texte,
+  estCle,
   validerAdresse,
   validerCoordonnees,
   type AdresseLivraison,
@@ -59,7 +60,7 @@ export function validerCommande(corps: unknown): ResultatValidation {
     complement: texte(a.complement, 200),
     codePostal: texte(a.codePostal, 12),
     ville: texte(a.ville, 100),
-    zone: (typeof a.zone === "string" && a.zone in ZONES ? a.zone : "") as ZoneLivraison | "",
+    zone: (estCle(ZONES, a.zone) ? a.zone : "") as ZoneLivraison | "",
     pays: texte(a.pays, 80),
   };
   if (!aucuneErreur(validerCoordonnees(coordonnees)) || !aucuneErreur(validerAdresse(adresse))) {
@@ -70,7 +71,7 @@ export function validerCommande(corps: unknown): ResultatValidation {
   if (panier.lignes.length === 0) return { ok: false, erreur: "Votre panier est vide.", statut: 400 };
 
   const mode = d.mode as ModeLivraison;
-  if (typeof d.mode !== "string" || !(d.mode in MODES) || !modesDisponibles(panier).includes(mode)) {
+  if (!estCle(MODES, d.mode) || !modesDisponibles(panier).includes(mode)) {
     return { ok: false, erreur: "Choisissez un mode de livraison.", statut: 400 };
   }
 
